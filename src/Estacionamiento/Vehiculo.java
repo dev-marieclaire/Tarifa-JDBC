@@ -13,6 +13,7 @@ public abstract class Vehiculo
     private Integer horasEstacionado;
     private Character tipo;
     private iTarifa tarifa;
+    private Double cantidad;
 
     public Vehiculo()
     {}
@@ -22,6 +23,7 @@ public abstract class Vehiculo
         placa = p;
         horasEstacionado = h;
         tarifa = t;
+        cantidad = tarifa.calcular(horasEstacionado);
     }
 
     public Vehiculo(String p, Integer h, Character tipo, iTarifa t)
@@ -30,6 +32,7 @@ public abstract class Vehiculo
         horasEstacionado = h;
         this.tipo = tipo;
         tarifa = t;
+        cantidad = tarifa.calcular(horasEstacionado);
     }
 
     public String toString()
@@ -37,18 +40,20 @@ public abstract class Vehiculo
         String tipo = (this.tipo == 'A') ? "Auto" :
                      ((this.tipo == 'M') ? "Camion" : "Moto");
 
-        return (id != 0) ?
+        return (id != null) ?
         String.format(
             "ID: %d\n"
             + "placa: %s\n"
             + "horas: %d\n"
-            + "tipo: %s\n",
-            id, placa, horasEstacionado, tipo
+            + "tipo: %s\n"
+            + "tarifa: %f",
+            id, placa, horasEstacionado, tipo, tarifa.calcular(horasEstacionado)
         ) : String.format(
             "placa: %s\n"
             + "horas: %d\n"
-            + "tipo: %s\n",
-            placa, horasEstacionado, tipo
+            + "tipo: %s\n"
+            + "tarifa: %f",
+            placa, horasEstacionado, tipo, tarifa.calcular(horasEstacionado)
         );
     }
 
@@ -60,14 +65,15 @@ public abstract class Vehiculo
         try (Connection con = Connman.getConnection())
         {
             try (PreparedStatement statement = con.prepareStatement(
-                "insert into Vehiculo(placa, horas, tipo) "
-                + "values (?, ?, ?)",
+                "insert into Vehiculo(placa, horas, tipo, tarifa) "
+                + "values (?, ?, ?, ?)",
                 PreparedStatement.RETURN_GENERATED_KEYS
             ))
             {
                 statement.setString(1, this.placa);
                 statement.setInt(2, this.horasEstacionado);
                 statement.setString(3, this.tipo.toString());
+                statement.setDouble(4, tarifa.calcular(horasEstacionado));
 
                 int queryExecStatus = statement.executeUpdate();
 
@@ -96,30 +102,40 @@ public abstract class Vehiculo
         try (Connection con = Connman.getConnection())
         {
             PreparedStatement statement = con.prepareStatement(
-                "update Alumno set "
+                "update Vehiculo set "
                 + "placa = ?, "
                 + "horas = ?, "
                 + "tipo = ?, "
+                + "tarifa = ?"
                 + "where placa = ?"
             );
 
             if (placa != null) statement.setString(1, placa);
-            else statement.setString(2, this.placa);
+            else statement.setString(1, this.placa);
 
-            if (horas != null) statement.setInt(3, horas);
-            else statement.setInt(3, this.horasEstacionado);
+            if (horas != null)
+            {
+                statement.setInt(2, horas);
+                statement.setDouble(4, tarifa.calcular(horasEstacionado));
+            }
+            else
+            {
+                statement.setInt(2, this.horasEstacionado);
+                statement.setDouble(4, cantidad);
+            }
 
-            if (tipo != null) statement.setString(4, tipo.toString());
-            else statement.setString(4, this.tipo.toString());
+            if (tipo != null) statement.setString(3, tipo.toString());
+            else statement.setString(3, this.tipo.toString());
 
-            statement.setString(6, this.placa);
+            statement.setString(5, this.placa);
 
             int queryExecStatus = statement.executeUpdate();
 
             if (queryExecStatus > 0)
             {
                 if (placa != null) this.placa = placa;
-                if (horas != null) this.horasEstacionado = horas;
+                if (horas != null)
+                    this.cantidad = tarifa.calcular(this.horasEstacionado = horas);
                 if (tipo != null) this.tipo = tipo;
 
                 return queryExecStatus;
@@ -139,21 +155,43 @@ public abstract class Vehiculo
         }
     }
 
-    public String getPlaca()
-    { return placa; }
+    public Integer getId() {
+        return id;
+    }
 
-    public Integer getHorasEstacionado()
-    { return horasEstacionado; }
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-    public void setPlaca(String newPlaca)
-    { placa = newPlaca; }
+    public String getPlaca() {
+        return placa;
+    }
 
-    public void setHorasEstacionado(Integer h)
-    { horasEstacionado = h; }
+    public void setPlaca(String placa) {
+        this.placa = placa;
+    }
 
-    public iTarifa getTarifa()
-    { return tarifa; }
+    public Integer getHorasEstacionado() {
+        return horasEstacionado;
+    }
 
-    public void setTarifa(iTarifa t)
-    { tarifa = t; }
+    public void setHorasEstacionado(Integer horasEstacionado) {
+        this.horasEstacionado = horasEstacionado;
+    }
+
+    public Character getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(Character tipo) {
+        this.tipo = tipo;
+    }
+
+    public iTarifa getTarifa() {
+        return tarifa;
+    }
+
+    public void setTarifa(iTarifa tarifa) {
+        this.tarifa = tarifa;
+    }
 }
