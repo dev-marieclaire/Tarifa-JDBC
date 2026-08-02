@@ -1,4 +1,4 @@
-package models;
+package Estacionamiento;
 
 public class TarifaCamion implements iTarifa
 {
