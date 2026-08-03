@@ -83,9 +83,10 @@ public abstract class Vehiculo
 
                     if (rs.next()) this.id = rs.getInt(1);
 
-                    return queryExecStatus;
+                    rs.close();
                 }
 
+                con.close();
                 return queryExecStatus;
             }
             catch (Exception e)
@@ -106,7 +107,6 @@ public abstract class Vehiculo
                 + "placa = ?, "
                 + "horas = ?, "
                 + "tipo = ?, "
-                + "tarifa = ?"
                 + "where placa = ?"
             );
 
@@ -127,7 +127,7 @@ public abstract class Vehiculo
             if (tipo != null) statement.setString(3, tipo.toString());
             else statement.setString(3, this.tipo.toString());
 
-            statement.setString(5, this.placa);
+            statement.setString(4, this.placa);
 
             int queryExecStatus = statement.executeUpdate();
 
@@ -137,10 +137,9 @@ public abstract class Vehiculo
                 if (horas != null)
                     this.cantidad = tarifa.calcular(this.horasEstacionado = horas);
                 if (tipo != null) this.tipo = tipo;
-
-                return queryExecStatus;
             }
             
+            con.close();
             return queryExecStatus;
         }
     }
@@ -151,7 +150,9 @@ public abstract class Vehiculo
         {
             PreparedStatement statement = con.prepareStatement("delete from Vehiculo where id = ?");
             statement.setInt(1, this.id);
-            return statement.executeUpdate();
+            int queryExecStatus = statement.executeUpdate();
+            con.close();
+            return queryExecStatus;
         }
     }
 

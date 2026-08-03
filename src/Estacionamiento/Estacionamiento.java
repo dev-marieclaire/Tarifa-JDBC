@@ -170,8 +170,13 @@ public class Estacionamiento
 
     public static int erase() throws SQLException
     {
-        PreparedStatement statement = Connman.getConnection().prepareStatement("delete from Vehiculo");
-        return statement.executeUpdate();
+        try (Connection con = Connman.getConnection())
+        {
+            PreparedStatement statement = con.prepareStatement("delete from Vehiculo");
+            int queryExecStatus = statement.executeUpdate();
+            con.close();
+            return queryExecStatus;
+        }
     }
 
     public static ArrayList<Vehiculo> get_data() throws Exception
@@ -196,10 +201,13 @@ public class Estacionamiento
 
                     vehiculos.add(v);
                 }
+
+                rs.close();
             }
             catch (Exception e)
             { System.out.println("No se pudo seleccionar la información: " + e.toString()); }
             
+            con.close();
             return vehiculos;
         }
     }
