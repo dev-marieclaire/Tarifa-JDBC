@@ -47,13 +47,13 @@ public abstract class Vehiculo
             + "horas: %d\n"
             + "tipo: %s\n"
             + "tarifa: %f",
-            id, placa, horasEstacionado, tipo, tarifa.calcular(horasEstacionado)
+            id, placa, horasEstacionado, tipo, cantidad
         ) : String.format(
             "placa: %s\n"
             + "horas: %d\n"
             + "tipo: %s\n"
             + "tarifa: %f",
-            placa, horasEstacionado, tipo, tarifa.calcular(horasEstacionado)
+            placa, horasEstacionado, tipo, cantidad
         );
     }
 

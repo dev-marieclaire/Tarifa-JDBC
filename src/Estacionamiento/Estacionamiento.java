@@ -54,8 +54,7 @@ public class Estacionamiento
 
     public static boolean placa_exists(String placa, boolean force_db)
     {
-        if (placa_exists_in_list(placa) && !force_db)
-            return true;
+        if (placa_exists_in_list(placa) && !force_db) return true;
 
         try
         {
@@ -88,6 +87,8 @@ public class Estacionamiento
             for (Vehiculo vehiculo : vehiculos)
                 add(vehiculo);
         else System.out.println("La lista está vacía.");
+        UI.drawLine(64, '-');
+        System.out.println();
     }
 
     public static void create()
@@ -114,23 +115,16 @@ public class Estacionamiento
                         cambios.getTipo()
                     );
 
-                    if (queryStatus > 0)
-                        status = true;
+                    if (queryStatus > 0) status = true;
                     break;
                 }
             }
 
-            if (status == true)
-            {
-                System.out.println("## Mensaje ##\nEnhorabuena, el vehiculo ha sido editado.\n");
-                return status;
-            }
-
-            System.out.println("!! Mensaje !!\nNo se pudo modificar al vehiculo. Intente de nuevo.\n");
-            return status;
+            if (cambios == null) System.out.println("!! Mensaje !!\nNo se pudo modificar al vehiculo. Intente de nuevo.\n");
         }
-
-        System.out.println("!! Mensaje !!\nEl vehiculo no existe.\n");
+        
+        if (status == true) System.out.println("## Mensaje ##\nEnhorabuena, el vehiculo ha sido editado.\n");
+        else System.out.println("!! Mensaje !!\nEl vehiculo no existe.\n");
         return status;
     }
 
@@ -140,31 +134,30 @@ public class Estacionamiento
 
         if (exists(ID, false))
         {
-            for (Vehiculo vehiculo : Lista)
+            System.out.println("!! Mensaje !!\nEl vehiculo no existe.\n");
+            return false;
+        }
+
+        for (Vehiculo vehiculo : Lista)
+        {
+            if (vehiculo.getId() == ID)
             {
-                if (vehiculo.getId() == ID)
+                if (vehiculo.delete() > 0)
                 {
-                    if (vehiculo.delete() > 0)
-                    {
-                        Lista.remove(vehiculo);
+                    Lista.remove(vehiculo);
                         status = true;
-                    }
                 }
-                
-                if (status) break;
             }
+
+            if (status) break;
 
             if (status == true)
             {
                 System.out.println("## Mensaje ##\nEl vehiculo se removió exitosamente.");
                 return status;
             }
-
-            System.out.println("!! Mensaje !!\nNo se pudo remover al vehiculo.");
-            return status;
         }
 
-        System.out.println("!! Mensaje !!\nEl vehiculo no existe.\n");
         return status;
     }
 
@@ -206,9 +199,45 @@ public class Estacionamiento
             }
             catch (Exception e)
             { System.out.println("No se pudo seleccionar la información: " + e.toString()); }
-            
+
             con.close();
             return vehiculos;
         }
+    }
+
+    public static ArrayList<Estadisticas> get_stats() throws Exception
+    {
+        try (Connection con = Connman.getConnection())
+        {
+            PreparedStatement statement = con.prepareStatement("select tipo,COUNT(id) as total from Vehiculo group by tipo");
+
+            ArrayList<Estadisticas> estadisticas = new ArrayList<>();
+
+            try (ResultSet rs = statement.executeQuery())
+            {
+                while (rs.next())
+                {
+                    Estadisticas e = new Estadisticas(rs.getString("tipo").charAt(0), rs.getInt("total"));
+                    estadisticas.add(e);
+                }
+
+                rs.close();
+            }
+            catch (Exception e)
+            { System.out.println("No se pudo seleccionar la información: " + e.toString()); }
+
+            con.close();
+            return estadisticas;
+        }
+    }
+
+    public static void display_stats() throws Exception
+    {
+        ArrayList<Estadisticas> estadisticas = get_stats();
+        if (estadisticas.size() > 0)
+            for (Estadisticas e : estadisticas) e.display();
+        else System.out.println("La lista debe contener datos.");
+        UI.drawLine(64, '-');
+        System.out.println();
     }
 }

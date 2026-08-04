@@ -119,6 +119,10 @@ public class UI
                         Estacionamiento.remove(id);
                         break;
                     
+                    case "5":
+                        Estacionamiento.display_stats();
+                        break;
+                    
                     default:
                         System.out.println("Error: opción inválida. Vuelve a intentar.");
                         break;
