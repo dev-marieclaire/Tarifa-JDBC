@@ -91,7 +91,7 @@ public class UI
         {
             try
             {
-                option = promptString("Introduce una opcion:\n0) Salir.\n1) Mostrar catálogo.\n2) Añadir vehiculo.\n3) Editar un vehiculo.\n4) Remover un vehiculo.");
+                option = promptString("Introduce una opcion:\n0) Salir.\n1) Mostrar catálogo.\n2) Añadir vehiculo.\n3) Editar un vehiculo.\n4) Remover un vehiculo.\n5) Ver estadísticas.");
                 switch (option) {
                     case "0":
                         System.out.println("Hasta luego !");
